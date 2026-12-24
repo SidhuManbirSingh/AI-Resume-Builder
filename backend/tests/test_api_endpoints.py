@@ -119,6 +119,8 @@ class TestAPIEndpointsDirect(unittest.TestCase):
         self.assertIn("Manbir Singh Sidhu", response.cover_letter_markdown)
         self.assertIn("Apex Commercial", response.cover_letter_markdown)
         self.assertIn("Commercial Facilities Operations Coordinator", response.target_role_title)
+        self.assertNotIn("\u2014", response.cover_letter_markdown)
+        self.assertLessEqual(len(response.cover_letter_markdown.split()), 300)
 
     def test_tailor_outreach_endpoint(self):
         req = OutreachRequest(
@@ -140,8 +142,10 @@ class TestAPIEndpointsDirect(unittest.TestCase):
         self.assertIn("Manbir Singh Sidhu", response.email_body)
         self.assertIn("Apex Commercial", response.linkedin_message)
         self.assertIn("Apex Commercial", response.email_body)
-        self.assertIn("4.1 GPA", response.email_subject)
+        self.assertIn("4.1/4.3 GPA", response.email_subject)
         self.assertIn("Commercial Facilities Operations Coordinator", response.target_role_title)
+        self.assertNotIn("\u2014", response.linkedin_message)
+        self.assertNotIn("\u2014", response.email_body)
 
     def test_tailor_endpoint_sanitizes_network_exception_leak(self):
         """
@@ -214,7 +218,12 @@ class TestAPIEndpointsDirect(unittest.TestCase):
         self.assertIn("toolbarAtsHud", html)
         self.assertIn("toolbarAtsScoreValue", html)
         self.assertIn("atsScoreBadge", html)
-        self.assertIn("/static/js/app.js?v=2.1.0", html)
+        self.assertIn("/static/js/app.js?v=2.2.0", html)
+        self.assertIn("toggleMarkdownViewerBtn", html)
+        self.assertIn("toggleMasterDropdownBtn", html)
+        self.assertIn("inlineMarkdownDrawer", html)
+        self.assertNotIn("downloadMarkdownBtn", html)
+        self.assertNotIn("tabDiff", html)
 
         js_status, js_headers, js_body = self._asgi_get("/static/js/app.js")
         self.assertEqual(js_status, 200)

@@ -882,5 +882,21 @@ City, BC | email@test.com | [LinkedIn](https://linkedin.com/in/test)
             self.assertGreater(res.ats_score.overall_score, 0)
             self.assertEqual(res.telemetry.provider, "gemini->mock_fallback")
 
+    def test_no_go_language_leakage_and_single_under_development_and_gpa(self):
+        """Verify English 'go' never triggers Go language, GPA is 4.1/4.3, single Under Development badge, and zero em dashes."""
+        jd = (
+            "Senior Data & Cloud Operations Analyst\n"
+            "We need a proactive analyst ready to go above and beyond on the go to support "
+            "enterprise reporting, stakeholder workflows, and cloud data reliability."
+        )
+        res = AIResumeOrchestrator.tailor_resume(jd)
+        self.assertNotIn("Go", res.analysis["key_technical_requirements"])
+        slot2 = next(s for s in res.slots if s.slot_number == 2)
+        self.assertNotIn("Go", slot2.technologies)
+        self.assertEqual(res.tailored_markdown.lower().count("(under development)"), 1)
+        self.assertTrue("4.1/4.3" in res.tailored_markdown or "4.1 / 4.3" in res.tailored_markdown)
+        self.assertNotIn("4.0 / 4.0", res.tailored_markdown)
+        self.assertNotIn("\u2014", res.tailored_markdown)
+
 if __name__ == "__main__":
     unittest.main()
