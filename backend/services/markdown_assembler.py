@@ -63,13 +63,12 @@ class MarkdownAssembler:
         slot2_title = customized.slot2_title
         if customized.slot2_is_proposed:
             slot2_title = re.sub(
-                r'\s*\((?:Targeted Implementation / Prototype|Proposed Project|Proposed)\)',
+                r'\s*\((?:Targeted Implementation / Prototype|Proposed Project|Proposed|Under Development)\)',
                 '',
                 slot2_title,
                 flags=re.I
             ).strip()
-            if "(under development)" not in slot2_title.lower():
-                slot2_title = f"{slot2_title} (Under Development)"
+            slot2_title = f"{slot2_title} (Under Development)"
         elif customized.slot2_github_url and "[github]" not in slot2_title.lower():
             slot2_title = f"{slot2_title} | [GitHub]({customized.slot2_github_url})"
 

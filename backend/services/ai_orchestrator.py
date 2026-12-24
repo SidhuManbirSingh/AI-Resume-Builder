@@ -3,7 +3,7 @@ import logging
 import time
 import requests
 from typing import Dict, Any, List
-from backend.core.security import sanitize_job_description, sanitize_additional_notes
+from backend.core.security import sanitize_job_description, sanitize_additional_notes, strip_em_dashes
 from backend.services.file_loader import FileLoaderService
 from backend.services.llm_client import get_llm_client
 from backend.llm.mock import MockLLMClient
@@ -247,7 +247,7 @@ class AIResumeOrchestrator:
         )
 
         return CoverLetterResponse(
-            cover_letter_markdown=result["cover_letter_markdown"],
+            cover_letter_markdown=strip_em_dashes(result["cover_letter_markdown"]),
             target_role_title=result.get("target_role_title", "Candidate"),
             target_company=result.get("target_company")
         )
@@ -283,9 +283,9 @@ class AIResumeOrchestrator:
         )
 
         return OutreachResponse(
-            linkedin_message=result.get("linkedin_message", "").strip(),
-            email_subject=result.get("email_subject", "").strip(),
-            email_body=result.get("email_body", "").strip(),
+            linkedin_message=strip_em_dashes(result.get("linkedin_message", "").strip()),
+            email_subject=strip_em_dashes(result.get("email_subject", "").strip()),
+            email_body=strip_em_dashes(result.get("email_body", "").strip()),
             target_role_title=result.get("target_role_title", "Candidate"),
             target_company=result.get("target_company")
         )

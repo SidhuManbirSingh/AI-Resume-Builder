@@ -1,14 +1,14 @@
 from datetime import datetime
 import re
 from typing import Dict, Any, List, Tuple, Optional, Set
-from backend.core.security import strip_github_links
+from backend.core.security import strip_github_links, strip_em_dashes
 from backend.models.schemas import (
     ProjectMetadata,
     Stage2CustomizationResult,
     TunedExperience,
     SkillCategory,
 )
-from backend.llm.base import _parse_and_structure_raw_jd
+from backend.llm.base import _parse_and_structure_raw_jd, _mentions_go_language
 from backend.services.fact_registry import CandidateFactRegistry
 
 
@@ -102,7 +102,7 @@ class ResumeValidator:
             )
             if not is_verified:
                 cleaned = re.sub(pat, '', cleaned, flags=re.I).strip()
-        return cleaned
+        return strip_em_dashes(cleaned)
 
     @staticmethod
     def _strip_unsupported_metrics(text: str, unsupported_tokens: List[str]) -> str:
@@ -316,14 +316,20 @@ class ResumeValidator:
         aligned_exps.sort(key=lambda e: ResumeValidator._parse_date_sort_key(e.date_range), reverse=True)
         customized.experiences = aligned_exps
 
-        # Normalize skill category headings (e.g. CORE COMPETENCIES -> Core Competencies) & guard unverified certs
+        # Normalize skill category headings (e.g. CORE COMPETENCIES -> Core Competencies) & guard unverified certs/Go
         certs_lower = (master_certs or "").lower()
+        jd_mentions_go = _mentions_go_language(job_description or "")
         for cat in customized.skill_categories:
             if cat.category_name.isupper():
                 cat.category_name = cat.category_name.title()
             filtered_skills = []
             for s in cat.skills:
-                s_low = s.lower()
+                s_low = s.strip().lower()
+                if s_low in ("go", "golang"):
+                    prov = fact_registry.classify_skill_provenance(s.strip())
+                    if prov not in ("possessed_by_candidate", "demonstrated_in_project") and not jd_mentions_go:
+                        warnings.append(f"Removed unverified language '{s}' from Technical Skills.")
+                        continue
                 blocked = False
                 for _, cert_key in ResumeValidator._UNVERIFIED_CERT_PATTERNS:
                     if cert_key in s_low and not fact_registry.is_certification_verified(cert_key) and cert_key not in certs_lower:
@@ -334,7 +340,7 @@ class ResumeValidator:
                     filtered_skills.append(s)
             cat.skills = filtered_skills
 
-        # Project Slot 2: Custom JD-Fit Proposed Project & '(Under Development)' Label Enforcement
+        # Project Slot 2: Custom JD-Fit Proposed Project & Single '(Under Development)' Label Enforcement
         fallback_proj = _parse_and_structure_raw_jd(job_description or "")["proposed_project"]
         raw_s2_title = re.sub(
             r'\s*\((?:Targeted Implementation / Prototype|Proposed Project|Proposed|Under Development)\)',
@@ -351,10 +357,7 @@ class ResumeValidator:
             warnings.append("Replaced placeholder Slot 2 title with JD-tailored '(Under Development)' project title.")
         elif customized.slot2_is_proposed or "(under development)" in (customized.slot2_title or "").lower() or job_description:
             customized.slot2_is_proposed = True
-            required_badge = "(Under Development)"
-            if required_badge.lower() not in customized.slot2_title.lower():
-                customized.slot2_title = f"{raw_s2_title} {required_badge}"
-                warnings.append("Appended '(Under Development)' badge to Project Slot 2 title.")
+            customized.slot2_title = f"{raw_s2_title} (Under Development)"
 
         # Clean summary and verify numerical claims
         cleaned_summary = ResumeValidator._clean_text_artifacts(

@@ -55,6 +55,21 @@ def _extract_json(text: str) -> str:
     return text
 
 
+_GO_LANG_PATTERNS = [
+    re.compile(r'\bGolang\b'),
+    re.compile(r'\bGo\s+(?:programming|language|backend|services?|microservices?|developer|engineer)\b'),
+    re.compile(r'(?:Python|Java|Rust|C\+\+|Node\.js|TypeScript)[,/]\s*Go\b'),
+    re.compile(r'\bGo[,/]\s*(?:Python|Java|Rust|C\+\+|Node\.js|TypeScript)\b'),
+]
+
+
+def _mentions_go_language(text: str) -> bool:
+    """Case-sensitive check that matches explicit Go programming language references, never the English verb 'go'."""
+    if not text:
+        return False
+    return any(pat.search(text) for pat in _GO_LANG_PATTERNS)
+
+
 _FLUFF_ADJECTIVES = {
     "highly", "organized", "and", "customer-focused", "customer", "focused",
     "motivated", "experienced", "dynamic", "dedicated", "detail-oriented",
@@ -315,7 +330,7 @@ def _parse_and_structure_raw_jd(job_description: str) -> Dict[str, Any]:
             "and emergency/same-day service coordination experience (paired with leadership as an Acting Assistant Manager and IT Coordinator). "
             f"Highlight proven ability to answer inbound inquiries, schedule and dispatch field technicians (plumbing, HVAC, mechanical), track work orders from booking through completion, "
             f"and maintain accurate job records and dispatch logs in service management software ({sw_mention}MRI Angus, WPM Plus, enterprise CMMS). "
-            "Emphasize vendor/parts coordination, multitasking in fast-paced environments, data entry accuracy, and strong multi-system computer skills (Computer Information Systems, 4.1 GPA)."
+            "Emphasize vendor/parts coordination, multitasking in fast-paced environments, data entry accuracy, and strong multi-system computer skills (Computer Information Systems, 4.1/4.3 GPA)."
         )
         sw_primary = named_software[0] if named_software else "Field Service"
         proposed_project = {
@@ -362,7 +377,7 @@ def _parse_and_structure_raw_jd(job_description: str) -> Dict[str, Any]:
             f"Write a 3-4 sentence Professional Summary opening with the exact title '{target_role}'. "
             "Highlight over 3 years of hands-on commercial property operations experience, paired with leadership as an Acting Assistant Manager and Security Supervisor. "
             "Emphasize daily building and mechanical room rounds (chillers, boilers, pumps, AHUs), BAS/BMS monitoring, trade contractor coordination across HVAC, plumbing, and electrical, "
-            "OH&S compliance, OFA Level 1 certification, valid BC Driver's License with reliable vehicle, and 4.1 GPA CIS background."
+            "OH&S compliance, OFA Level 1 certification, valid BC Driver's License with reliable vehicle, and 4.1/4.3 GPA CIS background."
         )
         cmms_label = " & ".join(named_software[:2]) if named_software else "MRI Angus & WPM Plus"
         proposed_project = {
@@ -388,7 +403,7 @@ def _parse_and_structure_raw_jd(job_description: str) -> Dict[str, Any]:
         ]
         profile_summary_blueprint = (
             f"Write a 3-4 sentence Professional Summary opening with the exact title '{target_role}'. "
-            "Combine the candidate's Computer Information Systems background (4.1 GPA, 4x Dean's List) and IT Coordinator experience at ULO Real Estate "
+            "Combine the candidate's Computer Information Systems background (4.1/4.3 GPA, 4x Dean's List) and IT Coordinator experience at ULO Real Estate "
             "with 3+ years of operational leadership, incident dispatch, and multi-system troubleshooting."
         )
         proposed_project = {
@@ -404,20 +419,22 @@ def _parse_and_structure_raw_jd(job_description: str) -> Dict[str, Any]:
         }
     else:
         tech_keywords = [
-            "python", "go", "golang", "fastapi", "django", "kafka", "aws", "kubernetes",
+            "python", "golang", "fastapi", "django", "kafka", "aws", "kubernetes",
             "docker", "redis", "postgresql", "terraform", "microservices", "distributed systems",
             "rag", "llm", "vector", "grpc", "ci/cd", "prometheus", "graphql", "sql", "power bi"
         ]
         found_tech = [t.capitalize() for t in tech_keywords if _has_whole_word(jd_lower, t)]
+        if _mentions_go_language(cleaned_jd_text) and "Go" not in found_tech:
+            found_tech.insert(1 if found_tech and found_tech[0] == "Python" else 0, "Go")
         if not found_tech:
-            found_tech = ["Python", "Go", "AWS", "PostgreSQL", "Docker"]
+            found_tech = ["Python", "SQL", "Azure", "Docker", "Kubernetes"]
         key_resp = [
             "Architect and scale reliable backend microservices and distributed APIs.",
             "Optimize data storage, caching layers, and high-throughput transaction pipelines.",
             "Drive engineering best practices, automated testing, and cloud infrastructure reliability."
         ]
         profile_summary_blueprint = (
-            f"Write a 3-4 sentence Professional Summary opening with the exact title '{target_role}' and highlighting Computer Information Systems background (4.1 GPA) "
+            f"Write a 3-4 sentence Professional Summary opening with the exact title '{target_role}' and highlighting Computer Information Systems background (4.1/4.3 GPA) "
             f"plus hands-on expertise in {', '.join(found_tech[:4])}."
         )
         top_stack = ", ".join(found_tech[:3])

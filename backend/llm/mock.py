@@ -63,7 +63,7 @@ class MockLLMClient(BaseLLMClient):
         slot2_project_id = None
         if gap_tech:
             slot2_proposed_title = f"High-Throughput {gap_tech} Service & Integration Test Harness (Under Development)"
-            slot2_proposed_tech = [gap_tech, "Go", "Docker", "Redis"]
+            slot2_proposed_tech = [gap_tech, "Python", "Docker", "PostgreSQL"]
             slot2_proposed_plan = f"Achievable 1-2 day prototype: Implements core {gap_tech} endpoints with schema validation, connection pooling, and automated integration test coverage in Docker."
             slot2_rationale = f"Job description specifically calls for {gap_tech}. Proposing a targeted implementation to demonstrate immediate hands-on capability."
         else:
@@ -112,11 +112,11 @@ class MockLLMClient(BaseLLMClient):
             tailored_summary = (
                 f"{stage1_result.target_role_title} with over 3 years of high-volume operations, 24/7 dispatch, and emergency service "
                 "coordination experience, paired with leadership as an Acting Assistant Manager and IT Coordinator. Proven ability to serve "
-                "as the central communication hub between customers, field technicians, and office teams—answering inbound calls, scheduling "
+                "as the central communication hub between customers, field technicians, and office teams, answering inbound calls, scheduling "
                 "and dispatching plumbing, HVAC, and mechanical technicians, balancing workload and same-day emergency priorities, and following "
                 "work orders from booking through completion. Experienced maintaining accurate job records, customer arrival updates, dispatch notes, "
                 f"and service logs within computerized service management software (equivalent to {sw_bridge}MRI Angus, and WPM Plus), coordinating "
-                "parts and vendor communications, and driving workflow improvements backed by strong computer skills (Computer Information Systems, 4.1 GPA)."
+                "parts and vendor communications, and driving workflow improvements backed by strong computer skills (Computer Information Systems, 4.1/4.3 GPA)."
             )
         elif role_family == "facilities":
             tailored_summary = (
@@ -125,13 +125,13 @@ class MockLLMClient(BaseLLMClient):
                 "daily building and mechanical room rounds (chillers, boilers, pumps, AHUs), managing building automation systems "
                 "(BAS/BMS), coordinating trade contractors across HVAC, plumbing, and electrical, and maintaining strict OH&S compliance. "
                 "Certified in Occupational First Aid (OFA Level 1) and holds a valid BC Driver's License "
-                "with a reliable personal vehicle. Computer Information Systems background (4.1 GPA) focused on preventative maintenance "
+                "with a reliable personal vehicle. Computer Information Systems background (4.1/4.3 GPA) focused on preventative maintenance "
                 "workflows and computerized building operations."
             )
         else:
             primary_tech = ", ".join(stage1_result.key_technical_requirements[:4])
             tailored_summary = (
-                f"{stage1_result.target_role_title} and Computer Information Systems graduate (4.1 GPA) with hands-on systems, networking, "
+                f"{stage1_result.target_role_title} and Computer Information Systems graduate (4.1/4.3 GPA) with hands-on systems, networking, "
                 f"and cloud infrastructure experience. Demonstrated expertise in {primary_tech}, with a focus on high throughput, zero-downtime reliability, "
                 "and automated operational workflows. Adept at aligning technical architecture with business demands while maintaining rigorous operational standards."
             )
@@ -334,69 +334,47 @@ class MockLLMClient(BaseLLMClient):
 
         if role_family == "service_dispatch":
             body_p1 = (
-                f"When I saw the opening for the {target_role} role at {target_company}, I knew immediately this was the "
-                "exact environment I thrive in. I recently completed my Computer Information Systems degree at the University of the Fraser Valley "
-                "with a 4.1 GPA and consecutive Dean's List honors—while spending over three years on the front lines as an Acting Assistant Manager, "
-                "Supervisor, and IT Coordinator managing 24/7 dispatch, high-volume calls, and emergency service workflows."
+                f"I am applying for the {target_role} position at {target_company}. I recently completed my Computer Information Systems degree "
+                "at the University of the Fraser Valley (4.1/4.3 GPA, 4x Dean's List) while spending over three years working as an Acting Assistant Manager, "
+                "Security Supervisor, and IT Coordinator managing 24/7 dispatch and urgent service requests."
             )
             body_p2 = (
-                f"Your posting calls for a central communication hub between customers, field technicians, and the office team who understands the fast pace "
-                f"of emergency and same-day service work. That has been my daily reality. For over three years, I have answered high-volume inquiries, scheduled "
-                f"and dispatched field personnel and plumbing, HVAC, and mechanical technicians, balanced changing daily workloads, and tracked work orders from "
-                f"initial booking through completion using computerized dispatch software (utilizing workflows equivalent to {sw_text}MRI Angus, and WPM Plus)."
+                f"In my daily work, I have answered high-volume calls, scheduled and dispatched field personnel and plumbing, HVAC, and mechanical "
+                f"technicians, adjusted schedules for same-day emergencies, and tracked work orders from booking to completion in computerized "
+                f"dispatch tools ({sw_text}MRI Angus, WPM Plus)."
             )
             body_p3 = (
-                "Here is why hiring me gives your dispatch desk an immediate edge: coming straight out of university with a 4.1 GPA in Computer Information Systems, "
-                "I learn new software systems like Vonigo in hours rather than weeks, maintain spotless data entry and dispatch logs, and bring relentless energy, "
-                "zero bad habits, and unshakeable composure when phones are ringing off the hook and emergency requests come in."
-            )
-            body_p4 = (
-                f"I am hungry to learn, grateful for the opportunity to work hard, and ready to support your technicians and customers from day one. "
-                f"I would welcome 15 minutes to discuss how my dispatch experience, computer proficiency, and work ethic will deliver immediate value to {target_company}."
+                f"With my systems background, I pick up new dispatch software quickly, keep clean job logs, and stay calm when call volumes spike. "
+                f"I would appreciate a brief call to discuss how I can support your dispatch desk at {target_company}."
             )
         elif role_family == "facilities":
             body_p1 = (
-                f"When I saw the opening for the {target_role} role at {target_company}, I knew immediately this was the "
-                "challenge I have been preparing for. I recently completed my Computer Information Systems degree at the University of the Fraser Valley "
-                "with a 4.1 GPA and consecutive Dean's List honors - not by staying in a classroom bubble, but by pairing rigorous systems coursework "
-                "with over three years of boots-on-the-ground operational supervision across high-traffic commercial properties."
+                f"I am writing to apply for the {target_role} role at {target_company}. I completed my Computer Information Systems degree at the "
+                "University of the Fraser Valley (4.1/4.3 GPA, 4x Dean's List) while working over three years in commercial property operations as an "
+                "Acting Assistant Manager and Security Supervisor."
             )
             body_p2 = (
-                f"Your posting emphasizes proactive building control systems (BAS/BMS), preventative maintenance scheduling, and trade contractor dispatch. "
-                "That is not abstract theory to me. As an Acting Assistant Manager and Security Supervisor, I've conducted hands-on daily rounds through mechanical rooms, "
-                "monitored pumps, boilers, and air handlers, dispatched trade contractors via computerized work order platforms (Angus, WPM Plus), and managed life-safety "
-                "escalations under real-world pressure. Holding an OFA Level 1 certification, clean BC Driver's License, and reliable personal vehicle, I'm ready to roll up "
-                "my sleeves on site on day one."
+                "Across those properties, I conducted daily building and mechanical room rounds (boilers, chillers, pumps, AHUs), monitored BAS/BMS "
+                "alerts, coordinated HVAC, plumbing, and electrical contractors through MRI Angus and WPM Plus, and supported life-safety and OH&S compliance. "
+                "I hold OFA Level 1 certification, a clean BC Driver's License, and a reliable vehicle."
             )
             body_p3 = (
-                "Here is why hiring me gives you an unfair advantage: I bring the relentless energy, hunger, and zero bad habits of a fresh graduate who feels lucky "
-                "every single day to do this work, combined with a technical mindset that actively automates diagnostics, daily maintenance logs, and dispatch workflows. "
-                "I don't wait around to be told what to do - I inspect the issue, coordinate the right trades, and ensure tenant satisfaction and OH&S standards are met."
-            )
-            body_p4 = (
-                f"I don't expect anything handed to me; I want the opportunity to prove my work ethic on your hardest shifts. I would welcome 15 minutes to discuss how my "
-                f"dedication, technical background, and operational reliability will deliver immediate value to {target_company}."
+                f"I enjoy hands-on building operations and using practical reporting tools to keep preventative maintenance schedules on track. "
+                f"I would welcome the chance to speak with you about how I can contribute on site at {target_company}."
             )
         else:
             body_p1 = (
-                f"When I saw the opening for the {target_role} position at {target_company}, I knew I had to put my name forward. "
-                "I am a recent Computer Information Systems graduate (4.1 GPA, 4-time consecutive Dean's List honoree) with a deep hunger to build, "
-                "learn, and outwork expectations. I am not looking for a comfortable 9-to-5 - I am looking for a high-standard engineering environment where "
-                "I can absorb your architecture like a sponge and contribute reliable, high-quality work immediately."
+                f"I am applying for the {target_role} role at {target_company}. I recently graduated with a Bachelor of Computer Information Systems "
+                "from the University of the Fraser Valley (4.1/4.3 GPA, 4x Dean's List), alongside practical experience as a part-time IT Coordinator "
+                "and Security Supervisor."
             )
             body_p2 = (
-                f"Your team needs someone who understands modern backend systems and distributed architecture. Through intensive coursework, remote IT infrastructure "
-                "coordination, and hands-on systems development, I have engineered scalable services using Python, Docker, relational databases, and automated monitoring. "
-                "I take immense pride in writing clean, well-tested code and understanding the underlying operating system and networking protocols."
+                "My recent work focuses on Python, SQL, Docker, Kubernetes, Azure, and Power BI reporting. I have built automated data pipelines, "
+                "containerized services, and endpoint monitoring workflows while supporting remote teams with Active Directory, VPNs, and technical documentation."
             )
             body_p3 = (
-                "My greatest asset is velocity combined with coachability. Coming straight out of university, I bring zero complacency, relentless curiosity, "
-                "and an obsessive commitment to problem-solving. Whether it is tracing tricky latency bottlenecks, debugging production services, or automating "
-                "repetitive operational tasks, I stay until the problem is solved and thoroughly documented."
-            )
-            body_p4 = (
-                f"I am ready to work hard and earn my place on your team. I would love the chance to speak with you for 15 minutes to discuss how my drive, "
-                f"technical aptitude, and work ethic will make an immediate impact at {target_company}."
+                f"I learn new codebases and infrastructure stacks quickly and take ownership of testing and reliability. "
+                f"I would welcome a short conversation to discuss how my background fits {target_company}."
             )
 
         cover_letter_md = f"""# Manbir Singh Sidhu
@@ -416,8 +394,6 @@ Dear Hiring Team,
 {body_p2}
 
 {body_p3}
-
-{body_p4}
 
 Sincerely,
 
@@ -446,27 +422,27 @@ Manbir Singh Sidhu"""
             linkedin_message = (
                 f"Hi Hiring Team,\n\n"
                 f"I came across the {target_role} opening at {target_company} and wanted to reach out directly. "
-                f"I recently graduated with a Computer Information Systems degree (4.1 GPA, 4-time Dean's List), "
+                f"I recently graduated with a Computer Information Systems degree (4.1/4.3 GPA, 4-time Dean's List), "
                 f"pairing strong multi-system computer skills with 3+ years of high-volume dispatch, emergency service coordination, "
-                f"and field technician scheduling—tracking work orders from booking through completion in computerized dispatch systems ({sw_text}Angus/WPM).\n\n"
-                f"Coming straight out of college, I bring relentless energy, fast software mastery, and calm professionalism under high call volumes.\n\n"
+                f"and field technician scheduling, tracking work orders from booking through completion in computerized dispatch systems ({sw_text}Angus/WPM).\n\n"
+                f"I pick up new software quickly and stay composed under high call volumes.\n\n"
                 f"Would you be open to connecting or having a brief 5-minute chat?\n\n"
                 f"Best regards,\nManbir Singh Sidhu\n+1 778-956-1186 | https://www.linkedin.com/in/manbir-singh-sidhu/ | https://github.com/SidhuManbirSingh/SidhuManbirSingh/"
             )
 
-            email_subject = f"Application: {target_role} - Manbir Singh Sidhu (3+ Yrs Dispatch & Service Coordination | 4.1 GPA)"
+            email_subject = f"Application: {target_role} - Manbir Singh Sidhu (3+ Yrs Dispatch & Service Coordination | 4.1/4.3 GPA)"
             email_body = (
                 f"Dear {target_company} Hiring Team,\n\n"
                 f"I am reaching out regarding the {target_role} position at {target_company}. "
-                f"I recently graduated with a Computer Information Systems degree from the University of the Fraser Valley (4.1 GPA, 4x Dean's List) "
+                f"I recently graduated with a Computer Information Systems degree from the University of the Fraser Valley (4.1/4.3 GPA, 4x Dean's List) "
                 f"while spending the past three years working as an Acting Assistant Manager, Supervisor, and IT Coordinator managing real-time dispatch, "
                 f"emergency escalations, and trade technician coordination.\n\n"
-                f"Your posting highlights serving as the central communication hub between customers, field technicians, and office staff—scheduling appointments, "
+                f"Your posting highlights serving as the central communication hub between customers, field technicians, and office staff: scheduling appointments, "
                 f"coordinating emergency and same-day plumbing/service requests, and tracking work orders from booking through completion. In my daily operations, "
                 f"I have managed inbound inquiries, dispatched plumbing, HVAC, and field personnel, coordinated vendor/parts availability, and maintained detailed "
                 f"service logs in enterprise dispatch platforms ({sw_text}MRI Angus, WPM Plus).\n\n"
-                f"Because of my Computer Information Systems background, I pick up new dispatch and field service software rapidly with exceptional data entry accuracy. "
-                f"I would welcome 10-15 minutes to discuss how my work ethic, calm phone manner, and dispatch experience can support {target_company}.\n\n"
+                f"Because of my Computer Information Systems background, I pick up new dispatch and field service software rapidly with high data entry accuracy. "
+                f"I would welcome 10-15 minutes to discuss how my dispatch experience can support {target_company}.\n\n"
                 f"Sincerely,\n\n"
                 f"Manbir Singh Sidhu\n"
                 f"Surrey, BC | +1 778-956-1186\n"
@@ -478,32 +454,29 @@ Manbir Singh Sidhu"""
             linkedin_message = (
                 f"Hi Hiring Team,\n\n"
                 f"I came across the {target_role} opening at {target_company} and wanted to reach out directly. "
-                f"I recently graduated with a Computer Information Systems degree (4.1 GPA, 4-time Dean's List), "
-                f"pairing technical systems knowledge with 3+ years of boots-on-the-ground commercial facility operations—including "
+                f"I recently graduated with a Computer Information Systems degree (4.1/4.3 GPA, 4-time Dean's List), "
+                f"pairing technical systems knowledge with 3+ years of commercial facility operations, including "
                 f"mechanical room inspections (pumps, boilers, HVAC), BMS/BAS monitoring, trade contractor dispatch (Angus/WPM), "
                 f"and life-safety protocols.\n\n"
-                f"I hold an OFA Level 1 certification, clean BC driver's license, and reliable vehicle. Coming straight out of college, "
-                f"I bring relentless energy, zero bad habits, and genuine excitement to roll up my sleeves on site.\n\n"
+                f"I hold an OFA Level 1 certification, clean BC driver's license, and reliable vehicle.\n\n"
                 f"Would you be open to connecting or having a brief 5-minute chat?\n\n"
                 f"Best regards,\nManbir Singh Sidhu\n+1 778-956-1186 | https://www.linkedin.com/in/manbir-singh-sidhu/ | https://github.com/SidhuManbirSingh/SidhuManbirSingh/"
             )
 
-            email_subject = f"Application: {target_role} - Manbir Singh Sidhu (4.1 GPA | 3+ Yrs Commercial Operations)"
+            email_subject = f"Application: {target_role} - Manbir Singh Sidhu (4.1/4.3 GPA | 3+ Yrs Commercial Operations)"
             email_body = (
                 f"Dear {target_company} Hiring Team,\n\n"
-                f"I am writing to express my strong interest in the {target_role} position at {target_company}. "
-                f"I recently completed my Computer Information Systems degree at the University of the Fraser Valley with a 4.1 GPA "
-                f"(consecutive Dean's List honors). Rather than remaining in a classroom bubble, I spent the last three years in the field "
-                f"as an Acting Assistant Manager and Security Supervisor across high-traffic commercial real estate properties.\n\n"
+                f"I am writing to express my interest in the {target_role} position at {target_company}. "
+                f"I recently completed my Computer Information Systems degree at the University of the Fraser Valley with a 4.1/4.3 GPA "
+                f"(consecutive Dean's List honors) while working the last three years in the field "
+                f"as an Acting Assistant Manager and Security Supervisor across commercial real estate properties.\n\n"
                 f"Your posting highlights proactive building control systems (BAS/BMS), preventative maintenance scheduling, and trade dispatch. "
                 f"In my daily operational rounds, I actively monitored mechanical rooms (boilers, pumps, air handlers), coordinated emergency and scheduled "
                 f"trade repairs via computerized work order systems (Angus, WPM Plus), and enforced life-safety and OH&S standards under real-world conditions. "
                 f"With an OFA-1 first aid certification, a clean BC Driver's License, and a reliable personal vehicle, I am ready to step onto your site and "
-                f"deliver immediate reliability from day one.\n\n"
-                f"What sets me apart is a blend of relentless work ethic and technical grit: I bring the coachability, hunger, and drive of a fresh graduate "
-                f"who feels lucky every single day to tackle challenging operational problems, backed by the technical capability to automate maintenance logs "
-                f"and streamline contractor workflows. I would welcome the opportunity to speak with you for 10-15 minutes to discuss how my hands-on "
-                f"dedication can support {target_company}.\n\n"
+                f"deliver immediate reliability.\n\n"
+                f"I would welcome the opportunity to speak with you for 10-15 minutes to discuss how my hands-on "
+                f"experience can support {target_company}.\n\n"
                 f"Sincerely,\n\n"
                 f"Manbir Singh Sidhu\n"
                 f"Surrey, BC | +1 778-956-1186\n"
@@ -515,26 +488,23 @@ Manbir Singh Sidhu"""
             linkedin_message = (
                 f"Hi Hiring Team,\n\n"
                 f"I noticed the {target_role} opening at {target_company} and wanted to reach out. "
-                f"I am a recent Computer Information Systems graduate (4.1 GPA, 4-time consecutive Dean's List) "
-                f"with hands-on experience building resilient cloud services and distributed backends using Python, Docker, "
-                f"relational databases, and automated infrastructure monitoring.\n\n"
-                f"Straight out of college, I am hungry to learn, coachable, and eager to outwork expectations. "
-                f"I take immense pride in writing clean, well-tested code and resolving tough operational challenges.\n\n"
+                f"I am a recent Computer Information Systems graduate (4.1/4.3 GPA, 4-time consecutive Dean's List) "
+                f"with hands-on experience building reliable backend services and cloud pipelines using Python, SQL, Docker, "
+                f"Kubernetes, and automated monitoring.\n\n"
                 f"Would you be open to connecting or a quick 5-minute introductory call?\n\n"
                 f"Best regards,\nManbir Singh Sidhu\n+1 778-956-1186 | https://www.linkedin.com/in/manbir-singh-sidhu/ | https://github.com/SidhuManbirSingh/SidhuManbirSingh/"
             )
 
-            email_subject = f"Application: {target_role} - Manbir Singh Sidhu (4.1 GPA | CIS Graduate)"
+            email_subject = f"Application: {target_role} - Manbir Singh Sidhu (4.1/4.3 GPA | CIS Graduate)"
             email_body = (
                 f"Dear {target_company} Hiring Team,\n\n"
-                f"I am writing to express my strong enthusiasm for the {target_role} opportunity at {target_company}. "
+                f"I am writing to express my interest in the {target_role} opportunity at {target_company}. "
                 f"I recently graduated with a Bachelor's in Computer Information Systems (Systems & Networking) from the University of the "
-                f"Fraser Valley, maintaining a 4.1 GPA and 4 consecutive Dean's List awards.\n\n"
-                f"My focus has been building reliable backend systems, containerized services (Docker, Python), and cloud infrastructure. "
-                f"I have practical experience coordinating remote systems, diagnosing network latency bottlenecks, and automating operational "
+                f"Fraser Valley, maintaining a 4.1/4.3 GPA and 4 consecutive Dean's List awards.\n\n"
+                f"My focus has been building reliable backend systems, containerized services (Docker, Kubernetes, Python), and cloud infrastructure. "
+                f"I have practical experience coordinating remote systems, building SQL/Power BI analytics pipelines, and automating operational "
                 f"deployments with high precision and test coverage.\n\n"
-                f"Coming straight out of university, I bring zero complacency, relentless curiosity, and an obsessive commitment to learning and delivering value. "
-                f"I would appreciate 10-15 minutes of your time to discuss how my energy, technical foundation, and work ethic will make an immediate contribution at {target_company}.\n\n"
+                f"I would appreciate 10-15 minutes of your time to discuss how my technical foundation and hands-on experience can contribute at {target_company}.\n\n"
                 f"Sincerely,\n\n"
                 f"Manbir Singh Sidhu\n"
                 f"Surrey, BC | +1 778-956-1186\n"

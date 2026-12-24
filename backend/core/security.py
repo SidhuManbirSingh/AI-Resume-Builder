@@ -76,6 +76,19 @@ def strip_github_links(text: str) -> str:
     
     return text.strip()
 
+
+def strip_em_dashes(text: str) -> str:
+    """
+    Removes Unicode em dashes (—), replacing them with clean commas
+    so generated resumes, cover letters, and outreach read naturally
+    without AI-style em-dash punctuation.
+    """
+    if not text:
+        return ""
+    cleaned = re.sub(r'\s*\u2014\s*', ', ', text)
+    cleaned = re.sub(r',\s*,+', ', ', cleaned)
+    return cleaned
+
 def sanitize_filename(filename: str, default_name: str = "document", extension: str = ".pdf") -> str:
     """
     Sanitizes download filenames to prevent HTTP response splitting, header injection,
