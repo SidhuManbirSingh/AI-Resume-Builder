@@ -391,6 +391,73 @@ body {
   color: var(--dp-color-accent);
 }
 
+.tab-dropdown-btn {
+  margin-left: auto;
+  background-color: var(--dp-color-surface);
+  color: var(--dp-color-ink-muted);
+  border: none;
+  border-left: 1px solid var(--dp-color-rule);
+  padding: 0.75rem 1rem;
+  min-height: 2.75rem;
+  font-family: var(--dp-typography-mono);
+  font-size: var(--dp-typography-label);
+  font-weight: var(--dp-typography-label-weight);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+.tab-dropdown-btn:hover,
+.tab-dropdown-btn.open {
+  background-color: var(--dp-color-surface-elevated);
+  color: var(--dp-color-accent);
+}
+
+.master-drawer {
+  border-bottom: var(--dp-border-rule) solid var(--dp-color-rule);
+  background-color: var(--dp-color-ground);
+  padding: 1rem 1.25rem;
+  max-height: 28rem;
+  overflow-y: auto;
+}
+
+.inline-markdown-drawer {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: var(--dp-border-rule) solid var(--dp-color-rule);
+}
+
+.tab-action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  padding: 0.875rem 1rem;
+  margin-bottom: 1.25rem;
+  border: var(--dp-border-rule) solid var(--dp-color-rule);
+  background-color: var(--dp-color-surface);
+}
+
+.tab-action-note {
+  font-family: var(--dp-typography-mono);
+  font-size: 0.75rem;
+  color: var(--dp-color-ink-muted);
+  flex: 1 1 16rem;
+}
+
+.tab-gen-btn {
+  flex: 0 0 auto;
+  min-height: 2.75rem;
+  padding: 0.625rem 1.25rem;
+  font-size: 0.875rem;
+}
+
 /* ==========================================================================
    Action Toolbar (ATS Score HUD & Downloads)
    ========================================================================== */
@@ -794,8 +861,21 @@ body {
 }
 
 /* ==========================================================================
-   Tailoring Insights Feature Panel
+   Bottom Full-Width Tailoring Insights Section
    ========================================================================== */
+.insights-section {
+  width: 100%;
+  max-width: 90rem;
+  margin: 0 auto;
+  padding: 0 1rem 1.25rem 1rem;
+}
+
+.insights-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
 .insights-box {
   border: var(--dp-border-rule) solid var(--dp-color-rule);
   background-color: var(--dp-color-surface);
@@ -815,12 +895,13 @@ body {
 }
 
 .insight-item {
-  border-bottom: 1px solid var(--dp-color-rule-dark);
-  padding: 0.625rem 0;
+  border: 1px solid var(--dp-color-rule-dark);
+  background-color: var(--dp-color-ground);
+  padding: 0.75rem 0.875rem;
 }
 
-.insight-item:last-child {
-  border-bottom: none;
+.insight-item-wide {
+  grid-column: 1 / -1;
 }
 
 .insight-key {
@@ -1120,13 +1201,21 @@ body {
     padding: 1.5rem 2rem;
   }
 
+  .insights-section {
+    padding: 0 2rem 1.5rem 2rem;
+  }
+
+  .insights-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
   .preview-container {
     padding: 1.75rem;
     max-height: 52rem;
   }
 
   .kinetic-textarea {
-    min-height: 15rem;
+    min-height: 22rem;
   }
 
   .markdown-editor-area {

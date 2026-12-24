@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.ico">
   <link rel="alternate icon" href="/static/favicon.svg">
   <!-- Kinetic Design System Stylesheet (Standalone, decoupled from logic) -->
-  <link rel="stylesheet" href="/static/css/kinetic.css?v=2.1.0">
+  <link rel="stylesheet" href="/static/css/kinetic.css?v=2.2.0">
 </head>
 <body>
 
@@ -64,56 +64,15 @@
               <span class="btn-arrow">&rarr;</span>
             </button>
           </div>
-          <button id="generateCoverLetterBtn" class="btn-secondary" style="width: 100%; border: 2px solid var(--dp-color-rule); padding: 0.65rem 1rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem; cursor: pointer; text-transform: uppercase; font-weight: 700; font-family: var(--dp-typography-face); background: var(--dp-color-surface);">
-            <span>TAILOR AS A COVER LETTER</span>
-            <span class="btn-arrow">&rarr;</span>
-          </button>
-          <button id="generateOutreachBtn" class="btn-secondary" style="width: 100%; border: 2px solid var(--dp-color-rule); padding: 0.65rem 1rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem; cursor: pointer; text-transform: uppercase; font-weight: 700; font-family: var(--dp-typography-face); background: var(--dp-color-surface);">
-            <span>TAILOR OUTREACH (LINKEDIN &amp; EMAIL)</span>
-            <span class="btn-arrow">&rarr;</span>
-          </button>
-        </div>
-
-        <!-- Tailoring Insights Card (Appears after Generation) -->
-        <div id="analysisCard" class="insights-box hidden">
-          <h3>// TAILORING ALIGNMENT INSIGHTS</h3>
-          <div class="insight-item">
-            <div class="insight-key">DETERMINISTIC ATS SCORE (0.40T + 0.25R + 0.20D + 0.15K)</div>
-            <div id="atsScoreBadge" class="insight-val">-</div>
-          </div>
-          <div class="insight-item">
-            <div class="insight-key">INFERRED TARGET ROLE</div>
-            <div id="targetRoleBadge" class="insight-val">-</div>
-          </div>
-          <div class="insight-item">
-            <div class="insight-key">CORE TECH MATCH</div>
-            <div id="keyTechBadges"></div>
-          </div>
-          <div class="insight-item">
-            <div class="insight-key">JD REQUIREMENT MATRIX</div>
-            <div id="reqMatrixBadges" class="insight-val">-</div>
-          </div>
-          <div class="insight-item">
-            <div class="insight-key">PROJECT SLOT 1 (EXISTING)</div>
-            <div id="slot1Desc" class="insight-val">-</div>
-          </div>
-          <div class="insight-item">
-            <div class="insight-key">PROJECT SLOT 2</div>
-            <div id="slot2Desc" class="insight-val">-</div>
-          </div>
-          <div class="insight-item">
-            <div class="insight-key">DOCUMENT QA VERIFICATION (MD + PDF)</div>
-            <div id="qaReportBadge" class="insight-val">-</div>
-          </div>
         </div>
 
       </div>
     </section>
 
-    <!-- Column 2: Dual Previews, Diff, & Raw Editor -->
+    <!-- Column 2: Tailored Outputs & Master Copy Dropdown -->
     <section class="kinetic-panel">
 
-      <!-- Tab Navigation -->
+      <!-- Tab Navigation (3 Primary Tabs + Master Copy Dropdown) -->
       <div class="tabs-bar" role="tablist">
         <button id="tabTailored" class="tab-item active" role="tab" aria-selected="true">
           <span class="tab-index">01</span>
@@ -127,21 +86,21 @@
           <span class="tab-index">03</span>
           <span>OUTREACH</span>
         </button>
-        <button id="tabOriginal" class="tab-item" role="tab" aria-selected="false">
-          <span class="tab-index">04</span>
-          <span>ORIGINAL MASTER</span>
-        </button>
-        <button id="tabDiff" class="tab-item" role="tab" aria-selected="false">
-          <span class="tab-index">05</span>
-          <span>DIFF COMPARISON</span>
-        </button>
-        <button id="tabEditor" class="tab-item" role="tab" aria-selected="false">
-          <span class="tab-index">06</span>
-          <span>MARKDOWN EDITOR</span>
+        <button id="toggleMasterDropdownBtn" class="tab-dropdown-btn" type="button" aria-expanded="false">
+          <span>MASTER COPY &#9662;</span>
         </button>
       </div>
 
-      <!-- Action Toolbar (ATS Score HUD & Downloads) -->
+      <!-- Collapsible Master Copy Dropdown Drawer -->
+      <div id="masterCopyDrawer" class="master-drawer hidden">
+        <div class="baseline-notice">
+          <strong class="baseline-tag">[ IMMUTABLE REPOSITORY MASTER ]</strong>
+          <span>Read-only baseline stored in repository. Never overwritten.</span>
+        </div>
+        <div id="originalResumeRender"></div>
+      </div>
+
+      <!-- Action Toolbar (ATS Score HUD & Markdown Viewer / PDF Download) -->
       <div class="toolbar-actions">
         <div id="toolbarAtsHud" class="toolbar-ats-hud" title="Deterministic ATS Score = 0.40*Tech + 0.25*Resp + 0.20*Domain + 0.15*Keywords">
           <span class="ats-hud-label">ATS MATCH SCORE</span>
@@ -150,11 +109,10 @@
           <span id="toolbarQaBadge" class="ats-hud-qa hidden"></span>
         </div>
         <div class="toolbar-export-group">
-          <button id="downloadMarkdownBtn" class="btn-download">
-            <span>EXPORT .MD</span>
-            <span>&darr;</span>
+          <button id="toggleMarkdownViewerBtn" class="btn-download" type="button">
+            <span>MARKDOWN VIEWER</span>
           </button>
-          <button id="downloadPdfBtn" class="btn-download accent">
+          <button id="downloadPdfBtn" class="btn-download accent" type="button">
             <span>DOWNLOAD ATS PDF</span>
             <span>&darr;</span>
           </button>
@@ -172,7 +130,7 @@
         </div>
       </div>
 
-      <!-- Tab 1: Tailored Resume Preview (Rendered on high-contrast paper) -->
+      <!-- Tab 1: Tailored Resume Preview + Inline Collapsible Markdown Viewer -->
       <div id="panelTailored" class="preview-container">
         <div id="tailoredResumeRender">
           <div class="placeholder-notice">
@@ -180,20 +138,45 @@
             <div>PASTE JOB SPECIFICATION ON THE LEFT &amp; TRIGGER &ldquo;TAILOR RESUME&rdquo;</div>
           </div>
         </div>
+        <div id="inlineMarkdownDrawer" class="inline-markdown-drawer hidden">
+          <div class="editor-header">
+            <span>MARKDOWN VIEWER &amp; LIVE EDITOR &bull; EDITS UPDATE PREVIEW AND PDF IN REAL TIME</span>
+            <button id="resetEditorBtn" class="sample-link" type="button">[ RESET TO GENERATED ]</button>
+          </div>
+          <textarea
+            id="markdownEditorInput"
+            class="markdown-editor-area"
+            placeholder="Generated Markdown will appear here for live viewing and editing..."
+          ></textarea>
+        </div>
       </div>
 
       <!-- Tab 2: Tailored Cover Letter Preview -->
       <div id="panelCoverLetter" class="preview-container hidden">
+        <div class="tab-action-bar">
+          <div class="tab-action-note">Generates a concise, realistic 3-paragraph cover letter from your target job description.</div>
+          <button id="generateCoverLetterBtn" class="btn-kinetic tab-gen-btn" type="button">
+            <span>GENERATE COVER LETTER</span>
+            <span class="btn-arrow">&rarr;</span>
+          </button>
+        </div>
         <div id="coverLetterRender">
           <div class="placeholder-notice">
             <div class="placeholder-icon">&uarr;</div>
-            <div>PASTE TARGET JOB ON THE LEFT &amp; TRIGGER &ldquo;TAILOR AS A COVER LETTER&rdquo;</div>
+            <div>PASTE TARGET JOB ON THE LEFT &amp; CLICK &ldquo;GENERATE COVER LETTER&rdquo; ABOVE</div>
           </div>
         </div>
       </div>
 
       <!-- Tab 3: Tailored Outreach Messages (LinkedIn & Email) -->
       <div id="panelOutreach" class="preview-container hidden">
+        <div class="tab-action-bar">
+          <div class="tab-action-note">Generates a tailored LinkedIn message and direct cold email for the target role.</div>
+          <button id="generateOutreachBtn" class="btn-kinetic tab-gen-btn" type="button">
+            <span>GENERATE OUTREACH (LINKEDIN &amp; EMAIL)</span>
+            <span class="btn-arrow">&rarr;</span>
+          </button>
+        </div>
         <div class="outreach-wrapper">
 
           <!-- Version 1: LinkedIn Direct Message -->
@@ -248,39 +231,50 @@
         </div>
       </div>
 
-      <!-- Tab 4: Original Master Resume Preview -->
-      <div id="panelOriginal" class="preview-container hidden">
-        <div class="baseline-notice">
-          <strong class="baseline-tag">[ IMMUTABLE REPOSITORY MASTER ]</strong>
-          <span>Read-only baseline stored in repository. Never overwritten.</span>
-        </div>
-        <div id="originalResumeRender"></div>
-      </div>
-
-      <!-- Tab 5: Diff Viewer -->
-      <div id="panelDiff" class="preview-container hidden">
-        <div id="diffContainer">
-          <p class="diff-placeholder">
-            TRIGGER TAILORING TO INSPECT TARGETED SECTION MODIFICATIONS.
-          </p>
-        </div>
-      </div>
-
-      <!-- Tab 6: Interactive Markdown Editor -->
-      <div id="panelEditor" class="preview-container hidden editor-container">
-        <div class="editor-header">
-          <span>DIRECT EDITING MODE &bull; UPDATES PREVIEW AND PDF IN REAL TIME</span>
-          <button id="resetEditorBtn" class="sample-link">[ RESET TO GENERATED ]</button>
-        </div>
-        <textarea
-          id="markdownEditorInput"
-          class="markdown-editor-area"
-        ></textarea>
-      </div>
-
     </section>
 
   </main>
+
+  <!-- Separate Bottom Tailoring Alignment Insights Box (Appears after Generation) -->
+  <section id="analysisCard" class="insights-section hidden" aria-label="Tailoring Alignment Insights">
+    <div class="kinetic-panel">
+      <div class="panel-header">
+        <h2 class="panel-title">// TAILORING ALIGNMENT INSIGHTS</h2>
+      </div>
+      <div class="panel-body">
+        <div class="insights-grid">
+          <div class="insight-item">
+            <div class="insight-key">DETERMINISTIC ATS SCORE (0.40T + 0.25R + 0.20D + 0.15K)</div>
+            <div id="atsScoreBadge" class="insight-val">-</div>
+          </div>
+          <div class="insight-item">
+            <div class="insight-key">INFERRED TARGET ROLE</div>
+            <div id="targetRoleBadge" class="insight-val">-</div>
+          </div>
+          <div class="insight-item">
+            <div class="insight-key">DOCUMENT QA VERIFICATION (MD + PDF)</div>
+            <div id="qaReportBadge" class="insight-val">-</div>
+          </div>
+          <div class="insight-item">
+            <div class="insight-key">CORE TECH MATCH</div>
+            <div id="keyTechBadges"></div>
+          </div>
+          <div class="insight-item">
+            <div class="insight-key">PROJECT SLOT 1 (EXISTING)</div>
+            <div id="slot1Desc" class="insight-val">-</div>
+          </div>
+          <div class="insight-item">
+            <div class="insight-key">PROJECT SLOT 2</div>
+            <div id="slot2Desc" class="insight-val">-</div>
+          </div>
+          <div class="insight-item insight-item-wide">
+            <div class="insight-key">JD REQUIREMENT MATRIX</div>
+            <div id="reqMatrixBadges" class="insight-val">-</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <!-- Kinetic Footer -->
   <footer class="kinetic-footer">
@@ -289,6 +283,6 @@
   </footer>
 
   <!-- Decoupled JavaScript Logic -->
-  <script src="/static/js/app.js?v=2.1.0"></script>
+  <script src="/static/js/app.js?v=2.2.0"></script>
 </body>
 </html>

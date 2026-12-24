@@ -50,13 +50,13 @@ About the Role:
 We are seeking a Senior Systems Engineer to architect resilient distributed backend systems, monitor high-throughput message streaming pipelines, and optimize containerized microservices on AWS and Kubernetes.
 
 Responsibilities:
-- Build and optimize low-latency backend services with Python, Go, and PostgreSQL.
+- Build and optimize low-latency backend services with Python, SQL, and PostgreSQL.
 - Automate cluster deployment and auto-scaling policies on Kubernetes with Prometheus observability.
 - Architect high-throughput Kafka and Redis streaming solutions with zero data loss.
 - Maintain rigorous CI/CD pipelines and infrastructure-as-code automation.
 
 Requirements:
-- 4+ years software development experience with Python, Go, Docker, and Kubernetes.
+- 4+ years software development experience with Python, SQL, Docker, and Kubernetes.
 - Deep familiarity with Linux systems, network protocols, and relational database optimization.
 - Strong track record designing fault-tolerant cloud platforms.`
 };
@@ -83,17 +83,13 @@ function initElements() {
   elements.tabTailored = document.getElementById('tabTailored');
   elements.tabCoverLetter = document.getElementById('tabCoverLetter');
   elements.tabOutreach = document.getElementById('tabOutreach');
-  elements.tabOriginal = document.getElementById('tabOriginal');
-  elements.tabDiff = document.getElementById('tabDiff');
-  elements.tabEditor = document.getElementById('tabEditor');
+  elements.toggleMasterDropdownBtn = document.getElementById('toggleMasterDropdownBtn');
+  elements.masterCopyDrawer = document.getElementById('masterCopyDrawer');
 
   // Panels
   elements.panelTailored = document.getElementById('panelTailored');
   elements.panelCoverLetter = document.getElementById('panelCoverLetter');
   elements.panelOutreach = document.getElementById('panelOutreach');
-  elements.panelOriginal = document.getElementById('panelOriginal');
-  elements.panelDiff = document.getElementById('panelDiff');
-  elements.panelEditor = document.getElementById('panelEditor');
 
   // Outreach Elements
   elements.linkedinMessageText = document.getElementById('linkedinMessageText');
@@ -109,7 +105,7 @@ function initElements() {
   elements.tailoredRender = document.getElementById('tailoredResumeRender');
   elements.coverLetterRender = document.getElementById('coverLetterRender');
   elements.originalRender = document.getElementById('originalResumeRender');
-  elements.diffContainer = document.getElementById('diffContainer');
+  elements.inlineMarkdownDrawer = document.getElementById('inlineMarkdownDrawer');
   elements.markdownEditor = document.getElementById('markdownEditorInput');
   elements.resetEditorBtn = document.getElementById('resetEditorBtn');
 
@@ -129,8 +125,8 @@ function initElements() {
   elements.slot2Desc = document.getElementById('slot2Desc');
   elements.qaReportBadge = document.getElementById('qaReportBadge');
 
-  // Exports
-  elements.downloadMarkdownBtn = document.getElementById('downloadMarkdownBtn');
+  // Exports & Viewer
+  elements.toggleMarkdownViewerBtn = document.getElementById('toggleMarkdownViewerBtn');
   elements.downloadPdfBtn = document.getElementById('downloadPdfBtn');
 }
 
@@ -198,13 +194,22 @@ function setupEventListeners() {
     });
   }
 
-  // Tab switching
+  // Tab switching & Master Copy Dropdown
   if (elements.tabTailored) elements.tabTailored.addEventListener('click', () => switchTab('tailored'));
   if (elements.tabCoverLetter) elements.tabCoverLetter.addEventListener('click', () => switchTab('coverletter'));
   if (elements.tabOutreach) elements.tabOutreach.addEventListener('click', () => switchTab('outreach'));
-  if (elements.tabOriginal) elements.tabOriginal.addEventListener('click', () => switchTab('original'));
-  if (elements.tabDiff) elements.tabDiff.addEventListener('click', () => switchTab('diff'));
-  if (elements.tabEditor) elements.tabEditor.addEventListener('click', () => switchTab('editor'));
+
+  if (elements.toggleMasterDropdownBtn && elements.masterCopyDrawer) {
+    elements.toggleMasterDropdownBtn.addEventListener('click', () => {
+      const isHidden = elements.masterCopyDrawer.classList.toggle('hidden');
+      const isOpen = !isHidden;
+      elements.toggleMasterDropdownBtn.classList.toggle('open', isOpen);
+      elements.toggleMasterDropdownBtn.setAttribute('aria-expanded', String(isOpen));
+      elements.toggleMasterDropdownBtn.innerHTML = isOpen
+        ? '<span>MASTER COPY &#9652;</span>'
+        : '<span>MASTER COPY &#9662;</span>';
+    });
+  }
 
   // Clipboard copy handlers
   if (elements.copyLinkedInBtn) {
@@ -245,8 +250,19 @@ function setupEventListeners() {
     });
   }
 
-  // Downloads
-  if (elements.downloadMarkdownBtn) elements.downloadMarkdownBtn.addEventListener('click', handleDownloadMarkdown);
+  // Markdown Viewer toggle & PDF Download
+  if (elements.toggleMarkdownViewerBtn && elements.inlineMarkdownDrawer) {
+    elements.toggleMarkdownViewerBtn.addEventListener('click', () => {
+      const isHidden = elements.inlineMarkdownDrawer.classList.toggle('hidden');
+      const isOpen = !isHidden;
+      elements.toggleMarkdownViewerBtn.innerHTML = isOpen
+        ? '<span>HIDE MARKDOWN</span>'
+        : '<span>MARKDOWN VIEWER</span>';
+      if (isOpen) {
+        elements.inlineMarkdownDrawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    });
+  }
   if (elements.downloadPdfBtn) elements.downloadPdfBtn.addEventListener('click', handleDownloadPdf);
 }
 
@@ -300,9 +316,8 @@ async function handleGenerateResume() {
   if (elements.generateBtn) elements.generateBtn.disabled = true;
   if (elements.processingIndicator) elements.processingIndicator.classList.remove('hidden');
   if (elements.panelTailored) elements.panelTailored.classList.add('hidden');
-  if (elements.panelOriginal) elements.panelOriginal.classList.add('hidden');
-  if (elements.panelDiff) elements.panelDiff.classList.add('hidden');
-  if (elements.panelEditor) elements.panelEditor.classList.add('hidden');
+  if (elements.panelCoverLetter) elements.panelCoverLetter.classList.add('hidden');
+  if (elements.panelOutreach) elements.panelOutreach.classList.add('hidden');
 
   try {
     if (elements.processingStepText) {
@@ -358,10 +373,7 @@ function switchTab(tabId) {
   const tabs = [
     { btn: elements.tabTailored, panel: elements.panelTailored, id: 'tailored' },
     { btn: elements.tabCoverLetter, panel: elements.panelCoverLetter, id: 'coverletter' },
-    { btn: elements.tabOutreach, panel: elements.panelOutreach, id: 'outreach' },
-    { btn: elements.tabOriginal, panel: elements.panelOriginal, id: 'original' },
-    { btn: elements.tabDiff, panel: elements.panelDiff, id: 'diff' },
-    { btn: elements.tabEditor, panel: elements.panelEditor, id: 'editor' }
+    { btn: elements.tabOutreach, panel: elements.panelOutreach, id: 'outreach' }
   ];
 
   tabs.forEach(t => {
@@ -376,6 +388,10 @@ function switchTab(tabId) {
       t.panel.classList.add('hidden');
     }
   });
+
+  if (elements.toggleMarkdownViewerBtn) {
+    elements.toggleMarkdownViewerBtn.classList.toggle('hidden', tabId !== 'tailored');
+  }
 }
 
 function renderMarkdownResume(markdownText, targetElement) {
@@ -404,9 +420,12 @@ function renderMarkdownResume(markdownText, targetElement) {
       html += `<div class="r-section-title">${escapeHtml(section)}</div>`;
     } else if (line.startsWith('### ')) {
       if (inBullets) { html += '</ul>'; inBullets = false; }
-      const title = line.substring(4);
-      const isProposed = title.includes('(Targeted Implementation') || title.includes('(Proposed') || title.includes('(Under Development');
-      let titleHtml = escapeHtml(title);
+      const rawTitle = line.substring(4);
+      const isProposed = rawTitle.includes('(Targeted Implementation') || rawTitle.includes('(Proposed') || rawTitle.includes('(Under Development');
+      const cleanTitle = isProposed
+        ? rawTitle.replace(/\s*\((?:Targeted Implementation \/ Prototype|Proposed Project|Proposed|Under Development)\)/gi, '').trim()
+        : rawTitle;
+      let titleHtml = escapeHtml(cleanTitle);
       titleHtml = titleHtml.replace(/\[([^\]]+)\]\((https?:\/\/[^\)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" style="color: #0284c7; text-decoration: underline; font-weight: 600;">$1</a>');
       html += `<div class="r-job-header" style="margin-top: 10px;">
         <span>${titleHtml}</span>
@@ -571,12 +590,13 @@ function renderInsights(analysis, slots) {
 
   const slot2 = (slots || []).find(s => s.slot_number === 2);
   if (slot2 && elements.slot2Desc) {
+    const cleanSlot2Title = (slot2.title || '').replace(/\s*\((?:Targeted Implementation \/ Prototype|Proposed Project|Proposed|Under Development)\)/gi, '').trim();
     const badge = slot2.is_proposed
       ? '<span style="background: var(--dp-color-accent); color: var(--dp-color-ground); padding: 1px 6px; font-family: var(--dp-typography-mono); font-size: 10px; font-weight: 700; margin-left: 6px;">[ UNDER DEVELOPMENT ]</span>'
       : '<span style="background: #065f46; color: #a7f3d0; padding: 1px 6px; font-family: var(--dp-typography-mono); font-size: 10px; font-weight: 700; margin-left: 6px;">[ EXISTING PROJECT ]</span>';
 
     elements.slot2Desc.innerHTML = `
-      <span style="color: var(--dp-color-ink);">${escapeHtml(slot2.title)}</span> ${badge}<br>
+      <span style="color: var(--dp-color-ink);">${escapeHtml(cleanSlot2Title)}</span> ${badge}<br>
       <span style="color: var(--dp-color-ink-muted); font-size: 11px; font-family: var(--dp-typography-mono);">${escapeHtml(slot2.proposal_rationale || '')}</span>
       ${slot2.implementation_plan ? `<div style="margin-top: 6px; padding: 8px 12px; background: #241400; border: 1px solid var(--dp-color-accent); color: #fed7aa; font-size: 11px; font-family: var(--dp-typography-mono);"><strong>1-2 DAY PLAN:</strong> ${escapeHtml(slot2.implementation_plan)}</div>` : ''}
     `;
